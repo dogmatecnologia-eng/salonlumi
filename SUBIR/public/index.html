@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SalonGest — Panel de Administración</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════
+   TOKENS
+═══════════════════════════════════ */
+:root{
+  --brand:#e11d48; --brand-dk:#9f1239; --brand-pale:#fff1f2; --brand-mid:#ffe4e6;
+  --bg:#f8f7f5; --surface:#fff; --surface2:#fafafa;
+  --border:#e8e4e0; --border-soft:#f0ece8;
+  --text:#1c1917; --text2:#78716c; --text3:#a8a29e;
+  --green:#059669; --green-p:#d1fae5;
+  --red:#dc2626; --red-p:#fee2e2;
+  --amber:#d97706; --amber-p:#fef3c7;
+  --blue:#2563eb; --blue-p:#dbeafe;
+  --violet:#7c3aed; --violet-p:#ede9fe;
+  --r:14px; --rsm:10px; --rxs:6px;
+  --sh-xs:0 1px 2px rgba(0,0,0,.05);
+  --sh:0 4px 20px rgba(0,0,0,.08);
+  --sh-lg:0 8px 32px rgba(0,0,0,.10);
+  --sh-brand:0 4px 20px rgba(225,29,72,.20);
+  --sidebar:260px;
+}
+/* ═══════════════════════════════════
+   RESET
+═══════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ═══════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════ */
+.sidebar{
+  width:var(--sidebar);min-height:100vh;
+  background:var(--surface);border-right:1px solid var(--border);
+  position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:100;
+  transition:transform .3s ease;
+}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;display:none}
+.brand-wrap{padding:24px 20px 18px;border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:10px}
+.brand-icon{width:36px;height:36px;background:var(--brand);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;box-shadow:var(--sh-brand);flex-shrink:0}
+.brand-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:500;line-height:1}
+.brand-tag{font-size:10px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.sidebar-nav{flex:1;padding:14px 10px;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:14px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--rsm);font-size:14px;color:var(--text2);cursor:pointer;transition:all .12s;margin-bottom:1px;position:relative}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--brand-pale);color:var(--brand);font-weight:500}
+.nav-item.active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--brand);border-radius:0 3px 3px 0}
+.nav-icon{width:30px;height:30px;border-radius:var(--rxs);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.nav-item.active .nav-icon{background:var(--brand-mid)}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--border-soft)}
+.user-row{display:flex;align-items:center;gap:10px}
+.user-av{width:34px;height:34px;background:var(--brand-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--brand);font-weight:700;flex-shrink:0}
+.user-name{font-size:13px;font-weight:500;flex:1}
+.user-role{font-size:11px;color:var(--text3)}
+.btn-logout{padding:5px 10px;background:var(--red-p);color:var(--red);border-radius:var(--rxs);font-size:12px;font-weight:600}
+.btn-logout:hover{background:var(--red);color:#fff}
+
+/* ═══════════════════════════════════
+   TOPBAR
+═══════════════════════════════════ */
+.main{margin-left:var(--sidebar);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:60px;background:rgba(248,247,245,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;padding:0 24px;display:flex;align-items:center;gap:12px}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;border-radius:var(--rxs);background:var(--bg)}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text2);border-radius:2px;transition:all .2s}
+.topbar-title{flex:1;font-family:'Playfair Display',serif;font-size:20px;font-weight:500}
+.topbar-date{font-size:12px;color:var(--text3);background:var(--surface);border:1px solid var(--border);border-radius:var(--rxs);padding:4px 10px;white-space:nowrap}
+.content{padding:24px;flex:1}
+
+/* ═══════════════════════════════════
+   PAGES
+═══════════════════════════════════ */
+.page{display:none}
+.page.active{display:block;animation:fadeUp .22s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh-xs);transition:box-shadow .2s,transform .2s}
+.stat-card:hover{box-shadow:var(--sh);transform:translateY(-1px)}
+.stat-icon{width:38px;height:38px;border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.stat-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase}
+.stat-val{font-family:'Playfair Display',serif;font-size:26px;font-weight:500;line-height:1.1;margin-top:4px}
+.stat-sub{font-size:12px;color:var(--text3);margin-top:3px}
+.sc-rose .stat-icon{background:var(--brand-pale);color:var(--brand)}
+.sc-rose .stat-val{color:var(--brand)}
+.sc-green .stat-icon{background:var(--green-p);color:var(--green)}
+.sc-green .stat-val{color:var(--green)}
+.sc-amber .stat-icon{background:var(--amber-p);color:var(--amber)}
+.sc-amber .stat-val{color:var(--amber)}
+.sc-blue .stat-icon{background:var(--blue-p);color:var(--blue)}
+.sc-blue .stat-val{color:var(--blue)}
+
+/* ═══════════════════════════════════
+   CARD
+═══════════════════════════════════ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh-xs);overflow:hidden}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:10px;flex-wrap:wrap;gap:8px}
+.card-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:500;flex:1}
+
+/* ═══════════════════════════════════
+   TABLE
+═══════════════════════════════════ */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:500px}
+thead tr{background:var(--bg);border-bottom:1px solid var(--border)}
+th{padding:9px 16px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);text-align:left;white-space:nowrap}
+td{padding:11px 16px;border-bottom:1px solid var(--border-soft);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .1s}
+tbody tr:hover td{background:var(--bg)}
+.td-s{font-weight:600}
+.td-m{font-size:12px;color:var(--text3);margin-top:2px}
+
+/* ═══════════════════════════════════
+   BADGES
+═══════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:500}
+.badge::before{content:'●';font-size:7px}
+.b-pending{background:var(--amber-p);color:var(--amber)}
+.b-confirmed{background:var(--blue-p);color:var(--blue)}
+.b-completed{background:var(--green-p);color:var(--green)}
+.b-cancelled{background:var(--red-p);color:var(--red)}
+.b-income{background:var(--green-p);color:var(--green)}
+.b-expense{background:var(--red-p);color:var(--red)}
+.b-online{background:var(--violet-p);color:var(--violet)}
+.b-paid{background:var(--green-p);color:var(--green)}
+.b-unpaid{background:var(--amber-p);color:var(--amber)}
+
+/* ═══════════════════════════════════
+   BUTTONS
+═══════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rsm);font-size:13.5px;font-weight:500;transition:all .12s;white-space:nowrap;cursor:pointer}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:var(--sh-brand)}
+.btn-primary:hover{background:var(--brand-dk);transform:translateY(-1px);box-shadow:0 6px 22px rgba(225,29,72,.28)}
+.btn-sec{background:var(--surface);color:var(--text2);border:1px solid var(--border)}
+.btn-sec:hover{background:var(--bg);color:var(--text)}
+.btn-ghost{background:transparent;color:var(--text2);padding:8px 12px}
+.btn-ghost:hover{background:var(--bg);color:var(--text)}
+.btn-danger{background:var(--red-p);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-success{background:var(--green-p);color:var(--green)}
+.btn-success:hover{background:var(--green);color:#fff}
+.btn-sm{padding:5px 12px;font-size:12.5px}
+.btn-xs{padding:4px 9px;font-size:12px}
+.btn-icon{padding:7px;width:32px;height:32px;justify-content:center;border-radius:var(--rxs)}
+
+/* ═══════════════════════════════════
+   FORMS
+═══════════════════════════════════ */
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg-full{grid-column:1/-1}
+.flabel{font-size:11.5px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+.finput{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rsm);padding:10px 13px;font-size:14px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+.finput:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(225,29,72,.08)}
+.finput::placeholder{color:var(--text3)}
+select.finput{cursor:pointer}
+textarea.finput{resize:vertical;min-height:80px}
+input[type="color"].finput{padding:5px;height:42px;cursor:pointer}
+input[type="range"]{width:100%;accent-color:var(--brand)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.pct-preview{display:flex;height:9px;border-radius:5px;overflow:hidden;margin-top:10px}
+.pct-emp{background:var(--green);transition:flex .3s}
+.pct-biz{background:var(--brand);transition:flex .3s}
+
+/* ═══════════════════════════════════
+   OVERLAY / MODAL
+═══════════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(28,25,23,.5);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;padding:16px}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:26px 28px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh-lg);transform:translateY(10px) scale(.99);transition:transform .22s}
+.overlay.open .modal{transform:none}
+.mh{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border-soft)}
+.mt{font-family:'Playfair Display',serif;font-size:19px;font-weight:500}
+.msub{font-size:12px;color:var(--text3);margin-top:3px}
+.mclose{width:28px;height:28px;border-radius:var(--rxs);background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--text3);flex-shrink:0}
+.mclose:hover{background:var(--red-p);color:var(--red);border-color:var(--red-p)}
+.mfooter{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border-soft)}
+
+/* ═══════════════════════════════════
+   AGENDA
+═══════════════════════════════════ */
+.agenda-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.agenda-grid{display:grid;min-width:560px}
+.ag-head-time,.ag-head-emp{background:var(--bg);padding:10px 12px;border-bottom:1px solid var(--border);border-right:1px solid var(--border-soft);font-size:12px;font-weight:600;color:var(--text3)}
+.ag-head-time{text-align:center;width:68px}
+.ag-head-emp:last-child{border-right:none}
+.ag-time-cell{background:var(--surface);width:68px;padding:0 10px;font-size:11px;color:var(--text3);border-right:1px solid var(--border);border-bottom:1px solid var(--border-soft);display:flex;align-items:flex-start;justify-content:flex-end;padding-top:5px;min-height:50px}
+.ag-slot{background:var(--surface);border-right:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);min-height:50px;position:relative;cursor:pointer;transition:background .1s}
+.ag-slot:last-child{border-right:none}
+.ag-slot:hover{background:var(--brand-pale)}
+.appt-chip{position:absolute;top:3px;left:3px;right:3px;border-radius:7px;padding:4px 7px;font-size:11px;cursor:pointer;z-index:5;overflow:hidden;border-left:3px solid}
+.appt-chip-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appt-chip-svc{font-size:10px;opacity:.7;margin-top:1px}
+
+/* ═══════════════════════════════════
+   SCHEDULE TABLE
+═══════════════════════════════════ */
+.sched-tbl{width:100%;border-collapse:collapse}
+.sched-tbl th{background:var(--bg);padding:9px 10px;font-size:10.5px;font-weight:600;color:var(--text3);text-align:center;border:1px solid var(--border);text-transform:uppercase;letter-spacing:.05em}
+.sched-tbl td{border:1px solid var(--border-soft);padding:5px}
+.sched-emp-cell{background:var(--bg);padding:9px 12px !important;white-space:nowrap;font-size:13px;font-weight:500}
+.sched-block{border-radius:var(--rxs);padding:7px;text-align:center;cursor:pointer;transition:all .12s;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;gap:2px}
+.sched-block.on{background:var(--green-p);color:var(--green);font-weight:500}
+.sched-block.on:hover{background:var(--green);color:#fff}
+.sched-block.off{background:var(--border-soft);color:var(--text3)}
+.sched-block.off:hover{background:var(--brand-pale);color:var(--brand)}
+
+/* ═══════════════════════════════════
+   EMP CARDS
+═══════════════════════════════════ */
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.emp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--sh-xs);transition:box-shadow .2s,transform .2s}
+.emp-card:hover{box-shadow:var(--sh);transform:translateY(-2px)}
+.emp-card-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.emp-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
+.emp-card-stats{display:flex;gap:10px;padding-top:12px;border-top:1px solid var(--border-soft)}
+.emp-stat{flex:1;text-align:center}
+.emp-stat-val{font-size:16px;font-weight:600;font-family:'Playfair Display',serif}
+.emp-stat-lbl{font-size:10px;color:var(--text3);margin-top:1px;text-transform:uppercase;letter-spacing:.05em}
+.emp-card-actions{display:flex;gap:8px;margin-top:12px}
+
+/* ═══════════════════════════════════
+   EARNINGS
+═══════════════════════════════════ */
+.earn-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-soft)}
+.earn-row:last-child{border-bottom:none}
+.earn-info{min-width:130px}
+.earn-name{font-size:13.5px;font-weight:600}
+.earn-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.earn-track{flex:1;height:7px;background:var(--border-soft);border-radius:4px;overflow:hidden}
+.earn-fill{height:100%;border-radius:4px;transition:width .6s}
+.earn-vals{text-align:right;min-width:120px}
+.earn-emp-v{font-size:14px;font-weight:600;color:var(--green)}
+.earn-biz-v{font-size:11px;color:var(--text3)}
+.sum-metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center}
+.sum-val{font-family:'Playfair Display',serif;font-size:26px;font-weight:500}
+.sum-lbl{font-size:11px;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+
+/* ═══════════════════════════════════
+   MISC
+═══════════════════════════════════ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.flex{display:flex}.ic{align-items:center}.jb{justify-content:space-between}.je{justify-content:flex-end}
+.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
+.mb-16{margin-bottom:16px}.mb-20{margin-bottom:20px}.mb-24{margin-bottom:24px}
+.tr{text-align:right}.tc{text-align:center}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:6px;flex-shrink:0}
+.chip{display:inline-flex;align-items:center;padding:2px 9px;background:var(--bg);border:1px solid var(--border);border-radius:99px;font-size:12px;color:var(--text2);font-weight:500}
+.empty-state{text-align:center;padding:48px 16px;color:var(--text3)}
+.empty-icon{font-size:32px;margin-bottom:10px}
+.divider{border:none;border-top:1px solid var(--border-soft);margin:14px 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;border-radius:var(--r);padding:12px 18px;font-size:13.5px;display:flex;align-items:center;gap:9px;z-index:999;box-shadow:var(--sh-lg);transform:translateY(10px);opacity:0;transition:all .25s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:var(--green)}
+.toast.err{background:var(--red)}
+
+/* ═══════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════ */
+@media(max-width:1024px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  :root{--sidebar:260px}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+  .main{margin-left:0}
+  .hamburger{display:flex}
+  .topbar-date{display:none}
+  .content{padding:16px}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .g2{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr 1fr}
+  .fgrid{grid-template-columns:1fr}
+  .fgrid3{grid-template-columns:1fr}
+  .fg-full{grid-column:1}
+  .emp-grid{grid-template-columns:1fr}
+  .modal{padding:20px 18px;border-radius:16px}
+  .stat-val{font-size:22px}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr}
+  .topbar{padding:0 14px}
+  .content{padding:12px}
+  .card-header{padding:12px 14px}
+  th,td{padding:9px 10px}
+  .btn-sm{padding:5px 10px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<div class="sidebar-overlay" id="sb-overlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand-wrap">
+    <div class="brand-icon">✿</div>
+    <div>
+      <div class="brand-name">SalonGest</div>
+      <div class="brand-tag">Salon Manager</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" data-p="dashboard" onclick="go('dashboard',this)"><div class="nav-icon">📊</div>Dashboard</div>
+    <div class="nav-item" data-p="agenda" onclick="go('agenda',this)"><div class="nav-icon">🗓</div>Agenda del Día</div>
+    <div class="nav-item" data-p="appts" onclick="go('appts',this)"><div class="nav-icon">📋</div>Citas</div>
+    <div class="nav-section">Personal</div>
+    <div class="nav-item" data-p="employees" onclick="go('employees',this)"><div class="nav-icon">👩‍🎨</div>Personal</div>
+    <div class="nav-item" data-p="schedules" onclick="go('schedules',this)"><div class="nav-icon">⏱</div>Horarios</div>
+    <div class="nav-item" data-p="services" onclick="go('services',this)"><div class="nav-icon">✂️</div>Servicios</div>
+    <div class="nav-section">Finanzas</div>
+    <div class="nav-item" data-p="cash" onclick="go('cash',this)"><div class="nav-icon">💵</div>Caja</div>
+    <div class="nav-item" data-p="expenses" onclick="go('expenses',this)"><div class="nav-icon">🧾</div>Gastos</div>
+    <div class="nav-item" data-p="earnings" onclick="go('earnings',this)"><div class="nav-icon">📈</div>Ganancias</div>
+    <div class="nav-item" data-p="inventory" onclick="go('inventory',this)"><div class="nav-icon">📦</div>Inventario</div>
+    <div class="nav-item" data-p="reports" onclick="go('reports',this)"><div class="nav-icon">🧾</div>Informe Pagos</div>
+    <div class="nav-section">Herramientas</div>
+    <div class="nav-item" onclick="window.open('/reservar','_blank')"><div class="nav-icon">🌸</div>Ver Reserva Online ↗</div>
+    <div class="nav-item" data-p="settings" onclick="go('settings',this)"><div class="nav-icon">⚙️</div>Configuración</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-av" id="user-av">A</div>
+      <div style="flex:1;min-width:0">
+        <div class="user-name" id="user-name">Admin</div>
+        <div class="user-role" id="user-role">Administrador</div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+  <header class="topbar">
+    <div class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-date" id="topbar-date"></div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" id="dash-stats"></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Citas de Hoy</div><button class="btn btn-sec btn-sm" onclick="go('appts',document.querySelector('[data-p=appts]'))">Ver todas →</button></div>
+          <div id="dash-appts"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Rendimiento Personal</div></div>
+          <div style="padding:14px 18px" id="dash-earn"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGENDA -->
+    <div class="page" id="page-agenda">
+      <div class="flex ic gap-12 mb-20" style="flex-wrap:wrap">
+        <button class="btn btn-sec btn-sm" onclick="agDay(-1)">← Ant.</button>
+        <input type="date" id="ag-date" class="finput" style="width:170px" onchange="renderAgenda()">
+        <button class="btn btn-sec btn-sm" onclick="agDay(1)">Sig. →</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-primary" onclick="openApptModal()">+ Nueva Cita</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Vista de Agenda</div><span class="chip" id="ag-lbl"></span></div>
+        <div class="agenda-wrap" id="ag-container"></div>
+      </div>
+    </div>
+
+    <!-- CITAS -->
+    <div class="page" id="page-appts">
+      <div class="flex ic gap-12 mb-20" style="flex-wrap:wrap">
+        <input type="date" id="flt-date" class="finput" style="width:160px" onchange="loadAppts()">
+        <select id="flt-emp" class="finput" style="width:180px" onchange="loadAppts()"><option value="">Todo el personal</option></select>
+        <select id="flt-st" class="finput" style="width:150px" onchange="loadAppts()">
+          <option value="">Todos los estados</option>
+          <option value="pending">Pendientes</option>
+          <option value="confirmed">Confirmadas</option>
+          <option value="completed">Completadas</option>
+          <option value="cancelled">Canceladas</option>
+        </select>
+        <div style="flex:1"></div>
+        <button class="btn btn-primary" onclick="openApptModal()">+ Nueva Cita</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Lista de Citas</div><span class="chip" id="appts-count"></span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Servicio</th><th>Profesional</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Valor</th><th>Pago</th><th>Fuente</th><th></th></tr></thead><tbody id="appts-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PERSONAL -->
+    <div class="page" id="page-employees">
+      <div class="flex ic mb-20"><div style="flex:1"></div><button class="btn btn-primary" onclick="openEmpModal()">+ Agregar Personal</button></div>
+      <div class="emp-grid" id="emp-grid"></div>
+    </div>
+
+    <!-- HORARIOS -->
+    <div class="page" id="page-schedules">
+      <div class="flex ic mb-20"><div style="flex:1"></div><button class="btn btn-sec btn-sm" onclick="loadSchedules()">↻ Actualizar</button></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Horarios Semanales</div></div>
+        <div style="padding:16px;overflow-x:auto"><table class="sched-tbl" id="sched-tbl"></table></div>
+      </div>
+    </div>
+
+    <!-- SERVICIOS -->
+    <div class="page" id="page-services">
+      <div class="flex ic mb-20"><div style="flex:1"></div><button class="btn btn-primary" onclick="openSvcModal()">+ Agregar Servicio</button></div>
+      <div class="card">
+        <div class="tbl-wrap"><table><thead><tr><th>Servicio</th><th>Categoría</th><th>Duración</th><th>Precio</th><th>% Empleado</th><th>% Negocio</th><th></th></tr></thead><tbody id="svc-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CAJA -->
+    <div class="page" id="page-cash">
+      <div class="g3 mb-20">
+        <div class="sum-metric"><div class="sum-val" style="color:var(--green)" id="cash-in">$0</div><div class="sum-lbl">Ingresos</div></div>
+        <div class="sum-metric"><div class="sum-val" style="color:var(--red)" id="cash-out">$0</div><div class="sum-lbl">Egresos</div></div>
+        <div class="sum-metric"><div class="sum-val" id="cash-bal">$0</div><div class="sum-lbl">Balance</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Movimientos de Caja</div><button class="btn btn-primary btn-sm" onclick="openModal('m-cash')">+ Movimiento</button></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Descripción</th><th>Monto</th><th></th></tr></thead><tbody id="cash-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- GASTOS -->
+    <div class="page" id="page-expenses">
+      <div class="flex ic mb-20"><div style="flex:1"></div><button class="btn btn-primary" onclick="openModal('m-exp')">+ Registrar Gasto</button></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Gastos Registrados</div></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Empleado</th><th>Monto</th><th></th></tr></thead><tbody id="exp-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- GANANCIAS -->
+    <div class="page" id="page-earnings">
+      <div class="g3 mb-20" id="earn-sum"></div>
+      <div class="g2">
+        <div class="card"><div class="card-header"><div class="card-title">Por Empleado</div></div><div style="padding:14px 18px" id="earn-emp"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Por Servicio</div></div><div class="tbl-wrap" id="earn-svc"></div></div>
+      </div>
+    </div>
+
+    <!-- INVENTARIO -->
+    <div class="page" id="page-inventory">
+      <div class="flex ic mb-20"><div style="flex:1"></div><button class="btn btn-primary" onclick="openInvModal()">+ Agregar Producto</button></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Lista de Inventario</div></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>SKU</th><th>Cantidad</th><th>Precio</th><th></th></tr></thead><tbody id="inv-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- INFORME PAGOS -->
+    <div class="page" id="page-reports">
+      <div class="flex ic mb-20">
+        <select id="r-period" class="finput" style="width:140px" onchange="loadPayments()"><option value="month">Mes</option><option value="week">Semana</option></select>
+        <input type="date" id="r-date" class="finput" style="width:170px" onchange="loadPayments()">
+        <div style="flex:1"></div>
+        <button class="btn btn-sec btn-sm" onclick="loadPayments()">Actualizar</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Pagos por Empleado</div></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Empleado</th><th>Servicios</th><th>Ganancias</th></tr></thead><tbody id="pay-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CONFIGURACIÓN -->
+    <div class="page" id="page-settings">
+      <div class="g2">
+        <div class="card" style="padding:24px">
+          <div style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:16px">Cambiar Contraseña</div>
+          <div class="fgrid" style="grid-template-columns:1fr">
+            <div class="fg"><label class="flabel">Contraseña actual</label><input type="password" id="s-cur" class="finput" placeholder="••••••••"></div>
+            <div class="fg"><label class="flabel">Nueva contraseña</label><input type="password" id="s-new" class="finput" placeholder="Mín. 6 caracteres"></div>
+            <div class="fg"><label class="flabel">Confirmar nueva</label><input type="password" id="s-conf" class="finput" placeholder="Repite la nueva"></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:16px;width:100%" onclick="changePass()">Actualizar Contraseña</button>
+        </div>
+        <div class="card" style="padding:24px">
+          <div style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:16px">Enlace de Reservas</div>
+          <p style="font-size:13.5px;color:var(--text2);margin-bottom:14px">Comparte este enlace con tus clientes para que puedan agendar sin necesidad de contraseña:</p>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="booking-url" class="finput" readonly style="font-size:13px">
+            <button class="btn btn-sec" onclick="copyBookingUrl()">Copiar</button>
+          </div>
+          <div style="margin-top:14px">
+            <a id="booking-link-a" href="/reservar" target="_blank" class="btn btn-primary btn-sm" style="display:inline-flex">Abrir página →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Appointment -->
+<div class="overlay" id="m-appt">
+  <div class="modal">
+    <div class="mh"><div><div class="mt" id="m-appt-t">Nueva Cita</div><div class="msub">Completa los datos del agendamiento</div></div><button class="mclose" onclick="closeModal('m-appt')">✕</button></div>
+    <div class="fgrid">
+      <div class="fg"><label class="flabel">Cliente *</label><input id="f-client" class="finput" placeholder="Nombre completo"></div>
+      <div class="fg"><label class="flabel">Teléfono</label><input id="f-phone" class="finput" placeholder="3XX XXX XXXX"></div>
+      <div class="fg"><label class="flabel">Servicio *</label><select id="f-svc" class="finput" onchange="syncPrice()"></select></div>
+      <div class="fg"><label class="flabel">Profesional *</label><select id="f-emp" class="finput"></select></div>
+      <div class="fg"><label class="flabel">Fecha *</label><input type="date" id="f-date" class="finput"></div>
+      <div class="fg"><label class="flabel">Hora inicio *</label><input type="time" id="f-time" class="finput"></div>
+      <div class="fg"><label class="flabel">Estado</label><select id="f-status" class="finput"><option value="pending">Pendiente</option><option value="confirmed">Confirmada</option><option value="completed">Completada</option><option value="cancelled">Cancelada</option></select></div>
+      <div class="fg"><label class="flabel">Valor servicio (COP)</label><input type="text" id="f-service-price" class="finput" disabled placeholder="0"></div>
+      <div class="fg"><label class="flabel">¿Pagado?</label><select id="f-paid" class="finput"><option value="false">No pagado</option><option value="true">Pagado ✓</option></select></div>
+      <div class="fg fg-full"><label class="flabel">Notas</label><textarea id="f-notes" class="finput" placeholder="Observaciones..."></textarea></div>
+    </div>
+    <div class="mfooter"><button class="btn btn-sec" onclick="closeModal('m-appt')">Cancelar</button><button class="btn btn-primary" onclick="saveAppt()">Guardar Cita</button></div>
+  </div>
+</div>
+
+<!-- Employee -->
+<div class="overlay" id="m-emp">
+  <div class="modal">
+    <div class="mh"><div><div class="mt">Personal</div><div class="msub">Datos del empleado</div></div><button class="mclose" onclick="closeModal('m-emp')">✕</button></div>
+    <div class="fgrid">
+      <div class="fg fg-full"><label class="flabel">Nombre completo *</label><input id="e-name" class="finput" placeholder="Nombre"></div>
+      <div class="fg"><label class="flabel">Cargo</label><input id="e-role" class="finput" placeholder="Estilista, Colorista..."></div>
+      <div class="fg"><label class="flabel">Teléfono</label><input id="e-phone" class="finput" placeholder="3XX XXX XXXX"></div>
+      <div class="fg"><label class="flabel">Color en agenda</label><input type="color" id="e-color" class="finput" value="#f43f5e"></div>
+    </div>
+    <div class="mfooter"><button class="btn btn-sec" onclick="closeModal('m-emp')">Cancelar</button><button class="btn btn-primary" onclick="saveEmp()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- Service -->
+<div class="overlay" id="m-svc">
+  <div class="modal">
+    <div class="mh"><div><div class="mt">Servicio</div><div class="msub">Configura precio y comisiones</div></div><button class="mclose" onclick="closeModal('m-svc')">✕</button></div>
+    <div class="fgrid">
+      <div class="fg fg-full"><label class="flabel">Nombre del servicio *</label><input id="s-name" class="finput" placeholder="Ej: Corte y Peinado"></div>
+      <div class="fg"><label class="flabel">Categoría</label><input id="s-cat" class="finput" placeholder="Cabello, Uñas..."></div>
+      <div class="fg"><label class="flabel">Duración (min)</label><input type="number" id="s-dur" class="finput" placeholder="60"></div>
+      <div class="fg"><label class="flabel">Precio</label><input type="number" id="s-price" class="finput" placeholder="0"></div>
+      <div class="fg fg-full">
+        <label class="flabel">% para empleado: <strong id="s-pct-l" style="color:var(--brand)">40%</strong></label>
+        <input type="range" id="s-pct" min="10" max="90" step="5" value="40" oninput="updPct()">
+        <div class="pct-preview"><div class="pct-emp" id="pct-emp-bar" style="flex:40"></div><div class="pct-biz" id="pct-biz-bar" style="flex:60"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:7px;font-size:12px">
+          <span style="color:var(--green);font-weight:500">Empleado: <span id="pct-emp-amt">$0</span></span>
+          <span style="color:var(--brand);font-weight:500">Negocio: <span id="pct-biz-amt">$0</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="mfooter"><button class="btn btn-sec" onclick="closeModal('m-svc')">Cancelar</button><button class="btn btn-primary" onclick="saveSvc()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- Inventory -->
+<div class="overlay" id="m-inv">
+  <div class="modal">
+    <div class="mh"><div><div class="mt">Producto de Inventario</div><div class="msub">Agregar / Editar item</div></div><button class="mclose" onclick="closeModal('m-inv')">✕</button></div>
+    <div class="fgrid">
+      <div class="fg fg-full"><label class="flabel">Nombre *</label><input id="inv-name" class="finput" placeholder="Nombre del producto"></div>
+      <div class="fg"><label class="flabel">SKU</label><input id="inv-sku" class="finput" placeholder="Código"></div>
+      <div class="fg"><label class="flabel">Categoría</label><input id="inv-cat" class="finput" placeholder="Categoría"></div>
+      <div class="fg"><label class="flabel">Cantidad</label><input type="number" id="inv-qty" class="finput" placeholder="0"></div>
+      <div class="fg"><label class="flabel">Costo unitario</label><input type="number" id="inv-cost" class="finput" placeholder="0"></div>
+      <div class="fg"><label class="flabel">Precio venta</label><input type="number" id="inv-price" class="finput" placeholder="0"></div>
+    </div>
+    <div class="mfooter"><button class="btn btn-sec" onclick="closeModal('m-inv')">Cancelar</button><button class="btn btn-primary" onclick="saveInv()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- Cash -->
+<div class="overlay" id="m-cash">
+  <div class="modal">
+    <div class="mh"><div><div class="mt">Movimiento de Caja</div></div><button class="mclose" onclick="closeModal('m-cash')">✕</button></div>
+    <div class="fgrid">
+      <div class="fg"><label class="flabel">Tipo</label><select id="c-type" class="finput"><option value="income">Ingreso</option><option value="expense">Egreso</option></select></div>
+      <div class="fg"><label class="flabel">Categoría</label><select id="c-cat" class="finput"><option>Servicio</option><option>Insumos</option><option>Arriendo</option><option>Servicios Públicos</option><option>Salario</option><option>Otro</option></select></div>
+      <div class="fg fg-full"><label class="flabel">Descripción *</label><input id="c-desc" class="finput" placeholder="Descripción del movimiento"></div>
+      <div class="fg"><label class="flabel">Monto (COP) *</label><input type="number" id="c-amt" class="finput" placeholder="0"></div>
+      <div class="fg"><label class="flabel">Empleado</label><select id="c-emp" class="finput"><option value="">Ninguno</option></select></div>
+    </div>
+    <div class="mfooter"><button class="btn btn-sec" onclick="closeModal('m-cash')">Cancelar</button><button class="btn btn-primary" onclick="saveCash()">Registrar</button></div>
+  </div>
+</div>
+
+<!-- Expense -->
+<div class="overlay" id="m-exp">
+  <div class="modal">
+    <div class="mh"><div><div class="mt">Registrar Gasto</div></div><button class="mclose" onclick="closeModal('m-exp')">✕</button></div>
+    <div class="fgrid">
+      <div class="fg fg-full"><label class="flabel">Descripción *</label><input id="x-desc" class="finput" placeholder="¿En qué se gastó?"></div>
+      <div class="fg"><label class="flabel">Categoría</label><select id="x-cat" class="finput"><option>Insumos</option><option>Arriendo</option><option>Servicios Públicos</option><option>Dotación</option><option>Transporte</option><option>Comida</option><option>Otro</option></select></div>
+      <div class="fg"><label class="flabel">Monto (COP) *</label><input type="number" id="x-amt" class="finput" placeholder="0"></div>
+      <div class="fg fg-full"><label class="flabel">Empleado asociado</label><select id="x-emp" class="finput"><option value="">Ninguno / General</option></select></div>
+    </div>
+    <div class="mfooter"><button class="btn btn-sec" onclick="closeModal('m-exp')">Cancelar</button><button class="btn btn-primary" onclick="saveExp()">Registrar Gasto</button></div>
+  </div>
+</div>
+
+<!-- Schedule -->
+<div class="overlay" id="m-sched">
+  <div class="modal" style="max-width:400px">
+    <div class="mh"><div><div class="mt" id="m-sched-t">Editar Turno</div><div class="msub">Horario laboral</div></div><button class="mclose" onclick="closeModal('m-sched')">✕</button></div>
+    <input type="hidden" id="sch-eid"><input type="hidden" id="sch-day">
+    <div class="fgrid">
+      <div class="fg"><label class="flabel">Hora inicio</label><input type="time" id="sch-start" class="finput" value="08:00"></div>
+      <div class="fg"><label class="flabel">Hora fin</label><input type="time" id="sch-end" class="finput" value="18:00"></div>
+    </div>
+    <div class="mfooter"><button class="btn btn-danger btn-sm" onclick="delSched()">Sin turno</button><div style="flex:1"></div><button class="btn btn-sec" onclick="closeModal('m-sched')">Cancelar</button><button class="btn btn-primary" onclick="saveSched()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════ AUTH ══════════ */
+const TOKEN = localStorage.getItem('salon_token');
+if (!TOKEN) location.href = '/login';
+const USER  = JSON.parse(localStorage.getItem('salon_user') || '{}');
+
+document.getElementById('user-av').textContent   = USER.username?.[0]?.toUpperCase() || 'A';
+document.getElementById('user-name').textContent = USER.username || 'Admin';
+document.getElementById('user-role').textContent = USER.role === 'admin' ? 'Administrador' : 'Personal';
+
+function logout() { localStorage.removeItem('salon_token'); localStorage.removeItem('salon_user'); location.href = '/login'; }
+
+/* ══════════ UTILS ══════════ */
+const $ = id => document.getElementById(id);
+const todayStr = () => new Date().toISOString().split('T')[0];
+const cop = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(n)||0);
+const fmtDT = d => d ? new Date(d).toLocaleString('es-CO',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}) : '';
+const addMin = (t,m) => { const [h,mi]=t.split(':').map(Number),tot=h*60+mi+m; return `${String(Math.floor(tot/60)).padStart(2,'0')}:${String(tot%60).padStart(2,'0')}`; };
+const sLabel = s => ({pending:'Pendiente',confirmed:'Confirmada',completed:'Completada',cancelled:'Cancelada'}[s]||s);
+
+async function api(method, path, body) {
+  const r = await fetch('/api' + path, {
+    method, headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+TOKEN },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (r.status === 401) { logout(); return; }
+  if (!r.ok) { const d=await r.json(); throw new Error(d.error||'Error'); }
+  return r.json();
+}
+
+function toast(msg, type='ok') {
+  const el=$('toast'); el.textContent=(type==='ok'?'✓ ':'✕ ')+msg;
+  el.className=`toast show ${type}`; setTimeout(()=>el.className='toast',3000);
+}
+function openModal(id)  { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open')}));
+
+/* ══════════ SIDEBAR ══════════ */
+function toggleSidebar() {
+  $('sidebar').classList.toggle('open');
+  $('sb-overlay').classList.toggle('open');
+}
+
+/* ══════════ NAVIGATION ══════════ */
+const TITLES = {dashboard:'Dashboard',agenda:'Agenda del Día',appts:'Citas',employees:'Personal',schedules:'Horarios',services:'Servicios',cash:'Movimientos de Caja',expenses:'Gastos',earnings:'Ganancias',inventory:'Inventario',reports:'Informe Pagos',settings:'Configuración'};
+let G = { employees:[], services:[], appointments:[], schedules:[], inventory:[], editApptId:null, editEmpId:null, editSvcId:null };
+let INV_EDIT_ID = null;
+
+function go(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  $('page-'+page)?.classList.add('active');
+  (el||document.querySelector(`[data-p=${page}]`))?.classList.add('active');
+  $('page-title').textContent = TITLES[page]||page;
+  if(window.innerWidth<768) { $('sidebar').classList.remove('open'); $('sb-overlay').classList.remove('open'); }
+  ({dashboard:loadDash, agenda:initAgenda, appts:loadAppts, employees:loadEmployees,
+    schedules:loadSchedules, services:loadServices, cash:loadCash,
+    expenses:loadExpenses, earnings:loadEarnings, inventory:loadInventory, reports:loadPayments, settings:initSettings})[page]?.();
+}
+
+/* ══════════ BASE DATA ══════════ */
+async function loadBase() {
+  [G.employees, G.services] = await Promise.all([api('GET','/employees'), api('GET','/services')]);
+}
+
+/* ══════════ DASHBOARD ══════════ */
+async function loadDash() {
+  const [stats, appts] = await Promise.all([api('GET','/stats'), api('GET',`/appointments?date=${todayStr()}`)]);
+  await loadBase();
+  $('dash-stats').innerHTML = `
+    <div class="stat-card sc-rose"><div class="stat-icon">💰</div><div class="stat-label">Ingresos Hoy</div><div class="stat-val">${cop(stats.today_income)}</div><div class="stat-sub">Neto: ${cop(stats.today_net)}</div></div>
+    <div class="stat-card sc-green"><div class="stat-icon">📋</div><div class="stat-label">Citas Hoy</div><div class="stat-val">${stats.today_appointments}</div><div class="stat-sub">${stats.pending_today} pendientes</div></div>
+    <div class="stat-card sc-amber"><div class="stat-icon">🧾</div><div class="stat-label">Egresos Hoy</div><div class="stat-val">${cop(stats.today_expense)}</div><div class="stat-sub">Gastos del día</div></div>
+    <div class="stat-card sc-blue"><div class="stat-icon">📈</div><div class="stat-label">Utilidad Total</div><div class="stat-val" style="color:${stats.total_net>=0?'var(--green)':'var(--red)'}">${cop(stats.total_net)}</div><div class="stat-sub">Acumulado histórico</div></div>`;
+
+  $('dash-appts').innerHTML = !appts.length
+    ? `<div class="empty-state"><div class="empty-icon">🗓</div><p>Sin citas hoy</p></div>`
+    : `<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Hora</th><th>Servicio</th><th>Estado</th></tr></thead><tbody>${
+        appts.map(a=>{const e=G.employees.find(x=>x.id===a.employee_id),s=G.services.find(x=>x.id===a.service_id);
+          return `<tr><td class="td-s">${a.client_name}</td><td>${a.start_time?.slice(0,5)||''}</td><td>${s?.name||'—'}</td><td><span class="badge b-${a.status}">${sLabel(a.status)}</span></td></tr>`;
+        }).join('')}</tbody></table></div>`;
+
+  $('dash-earn').innerHTML = !stats.employee_stats?.length
+    ? `<div class="empty-state"><p>Sin datos</p></div>`
+    : stats.employee_stats.map(e=>{
+        const tot=(Number(e.earnings)+Number(e.biz_share))||1;
+        const pct=Math.round(Number(e.earnings)/tot*100);
+        return `<div class="earn-row"><div class="earn-info"><div class="earn-name"><span class="dot" style="background:${e.color}"></span>${e.name}</div><div class="earn-sub">${e.role}·${e.service_count} svc</div></div><div class="earn-track"><div class="earn-fill" style="width:${pct}%;background:${e.color}"></div></div><div class="earn-vals"><div class="earn-emp-v">${cop(e.earnings)}</div><div class="earn-biz-v">Neg: ${cop(e.biz_share)}</div></div></div>`;
+      }).join('');
+}
+
+/* ══════════ AGENDA ══════════ */
+function initAgenda() { if(!$('ag-date').value) $('ag-date').value=todayStr(); renderAgenda(); }
+function agDay(d) { const dt=new Date($('ag-date').value+'T12:00'); dt.setDate(dt.getDate()+d); $('ag-date').value=dt.toISOString().split('T')[0]; renderAgenda(); }
+async function renderAgenda() {
+  await loadBase();
+  const date=$('ag-date').value||todayStr();
+  const dayN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const dt=new Date(date+'T12:00');
+  $('ag-lbl').textContent=`${dayN[dt.getDay()]} ${dt.toLocaleDateString('es-CO',{day:'2-digit',month:'long'})}`;
+  const appts=await api('GET',`/appointments?date=${date}`); G.appointments=appts;
+  const emps=G.employees.filter(e=>e.active);
+  if(!emps.length){$('ag-container').innerHTML='<div class="empty-state"><p>Sin personal activo</p></div>';return;}
+  const hours=Array.from({length:13},(_,i)=>`${String(8+i).padStart(2,'0')}:00`);
+  let html=`<div class="agenda-grid" style="grid-template-columns:68px repeat(${emps.length},1fr)">`;
+  html+=`<div class="ag-head-time" style="background:var(--bg)">Hora</div>`;
+  emps.forEach(e=>{html+=`<div class="ag-head-emp"><span class="dot" style="background:${e.color}"></span><b>${e.name}</b><br><span style="font-size:11px;color:var(--text3)">${e.role}</span></div>`;});
+  hours.forEach((h,hi)=>{
+    html+=`<div class="ag-time-cell">${h}</div>`;
+    emps.forEach(emp=>{
+      const sa=appts.filter(a=>{ const ah=parseInt(a.start_time); return a.employee_id===emp.id&&ah===(8+hi); });
+      html+=`<div class="ag-slot" onclick="openApptModalAt('${emp.id}','${h}','${date}')">`;
+      sa.forEach(a=>{const s=G.services.find(x=>x.id===a.service_id);
+        html+=`<div class="appt-chip" style="background:${emp.color}14;border-color:${emp.color};color:${emp.color}" onclick="event.stopPropagation();editAppt('${a.id}')"><div class="appt-chip-name">${a.client_name}</div><div class="appt-chip-svc">${s?.name||'—'}</div></div>`;
+      });
+      html+=`</div>`;
+    });
+  });
+  html+=`</div>`; $('ag-container').innerHTML=html;
+}
+
+/* ══════════ APPOINTMENTS ══════════ */
+async function loadAppts() {
+  await loadBase();
+  const d=$('flt-date')?.value||'',em=$('flt-emp')?.value||'',st=$('flt-st')?.value||'';
+  let q=''; if(d) q+=`date=${d}&`; if(em) q+=`employeeId=${em}&`; if(st) q+=`status=${st}`;
+  G.appointments = await api('GET',`/appointments?${q}`);
+  const empSel=$('flt-emp');
+  if(empSel&&empSel.children.length<=1) G.employees.filter(e=>e.active).forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;empSel.appendChild(o);});
+  $('appts-count').textContent=`${G.appointments.length} registro${G.appointments.length!==1?'s':''}`;
+  $('appts-tbody').innerHTML=!G.appointments.length
+    ?`<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">📋</div><p>Sin citas</p></div></td></tr>`
+    :G.appointments.map(a=>{
+      const emp=G.employees.find(e=>e.id===a.employee_id),svc=G.services.find(s=>s.id===a.service_id);
+      return `<tr>
+        <td><div class="td-s">${a.client_name}</div><div class="td-m">${a.client_phone||''}</div></td>
+        <td>${svc?.name||'—'}</td>
+        <td><span class="dot" style="background:${emp?.color||'#ccc'}"></span>${emp?.name||'—'}</td>
+        <td>${a.date||''}</td>
+        <td>${(a.start_time||'').slice(0,5)}</td>
+        <td><span class="badge b-${a.status}">${sLabel(a.status)}</span></td>
+        <td class="td-s">${cop(a.price)}</td>
+        <td><span class="badge ${a.paid?'b-paid':'b-unpaid'}">${a.paid?'Pagado':'Pendiente'}</span></td>
+        <td><span class="badge ${a.source==='online'?'b-online':''}"> ${a.source==='online'?'Online':'Admin'}</span></td>
+        <td>
+          <div class="flex gap-8">
+            <button class="btn btn-sec btn-xs btn-icon" onclick="editAppt('${a.id}')">✏</button>
+            ${!a.paid?`<button class="btn btn-success btn-xs" onclick="markPaid('${a.id}')">Pagar</button>`:''}
+            <button class="btn btn-danger btn-xs btn-icon" onclick="delAppt('${a.id}')">✕</button>
+          </div>
+        </td></tr>`;
+    }).join('');
+}
+function openApptModal(empId,time,date) {
+  G.editApptId=null; $('m-appt-t').textContent='Nueva Cita';
+  ['f-client','f-phone','f-notes'].forEach(id=>$(id).value='');
+  $('f-date').value=date||todayStr(); $('f-time').value=time||'09:00';
+  $('f-status').value='confirmed'; $('f-paid').value='false'; $('f-service-price').value='';
+  popApptSels(empId); openModal('m-appt');
+}
+function openApptModalAt(eid,t,d){openApptModal(eid,t,d);}
+function editAppt(id) {
+  const a=G.appointments.find(x=>x.id===id); if(!a) return;
+  G.editApptId=id; $('m-appt-t').textContent='Editar Cita';
+  $('f-client').value=a.client_name; $('f-phone').value=a.client_phone||'';
+  $('f-date').value=a.date; $('f-time').value=(a.start_time||'').slice(0,5);
+  $('f-status').value=a.status; $('f-paid').value=a.paid?'true':'false';
+  $('f-notes').value=a.notes||'';
+  popApptSels(a.employee_id, a.service_id);
+  const svc=G.services.find(s=>s.id===a.service_id);
+  $('f-service-price').value=svc?cop(svc.price):'';
+  openModal('m-appt');
+}
+function popApptSels(eid,sid) {
+  $('f-emp').innerHTML=G.employees.filter(e=>e.active).map(e=>`<option value="${e.id}" ${e.id===eid?'selected':''}>${e.name}</option>`).join('');
+  $('f-svc').innerHTML=G.services.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${s.name} — ${cop(s.price)}</option>`).join('');
+  syncPrice();
+}
+function syncPrice(){const s=G.services.find(x=>x.id===$('f-svc').value);$('f-service-price').value=s?cop(s.price):'';}
+async function saveAppt(){
+  const svcId=$('f-svc').value,svc=G.services.find(s=>s.id===svcId);
+  const st=$('f-time').value;
+  const data={client_name:$('f-client').value,client_phone:$('f-phone').value,service_id:svcId,employee_id:$('f-emp').value,date:$('f-date').value,start_time:st,end_time:svc?addMin(st,svc.duration):addMin(st,60),status:$('f-status').value,price:svc?svc.price:0,paid:$('f-paid').value==='true',notes:$('f-notes').value};
+  if(!data.client_name||!data.date){toast('Completa los campos requeridos','err');return;}
+  const existing = await api('GET',`/appointments?date=${data.date}`);
+  const conflict = existing.some(a=>{
+    if(G.editApptId && a.id===G.editApptId) return false;
+    if(a.employee_id!==data.employee_id) return false;
+    return !(data.end_time <= a.start_time || data.start_time >= a.end_time);
+  });
+  if(conflict){toast('La hora ya está ocupada para este profesional','err');return;}
+  try{
+    if(G.editApptId) await api('PUT',`/appointments/${G.editApptId}`,data);
+    else await api('POST','/appointments',data);
+    closeModal('m-appt');toast('Cita guardada');
+    if($('page-agenda')?.classList.contains('active')) renderAgenda(); else loadAppts();
+  }catch(e){toast(e.message,'err')}
+}
+async function markPaid(id){
+  const a=G.appointments.find(x=>x.id===id);if(!a)return;
+  await api('PUT',`/appointments/${id}`,{...a,paid:true,status:'completed'});
+  toast('Pago registrado');
+  if($('page-agenda')?.classList.contains('active')) renderAgenda(); else loadAppts();
+}
+async function delAppt(id){
+  if(!confirm('¿Eliminar cita?'))return;
+  await api('DELETE',`/appointments/${id}`);
+  toast('Cita eliminada');
+  if($('page-agenda')?.classList.contains('active')) renderAgenda(); else loadAppts();
+}
+
+/* ══════════ EMPLOYEES ══════════ */
+async function loadEmployees(){
+  await loadBase(); const stats=await api('GET','/stats');
+  const grid=$('emp-grid');
+  const actEmps=G.employees.filter(e=>e.active);
+  if(!actEmps.length){grid.innerHTML='<div class="empty-state"><div class="empty-icon">👩‍🎨</div><p>Sin personal</p></div>';return;}
+  grid.innerHTML=actEmps.map(e=>{
+    const es=stats.employee_stats?.find(s=>s.id===e.id)||{};
+    return `<div class="emp-card">
+      <div class="emp-card-top">
+        <div class="emp-av" style="background:${e.color}1a;color:${e.color}">${e.name[0]}</div>
+        <div><div style="font-size:15px;font-weight:600">${e.name}</div><div style="font-size:12.5px;color:var(--text3)">${e.role||''}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">📞 ${e.phone||'—'}</div></div>
+      </div>
+      <div class="emp-card-stats">
+        <div class="emp-stat"><div class="emp-stat-val" style="color:var(--green)">${cop(es.earnings||0)}</div><div class="emp-stat-lbl">Ganancia</div></div>
+        <div class="emp-stat"><div class="emp-stat-val">${es.service_count||0}</div><div class="emp-stat-lbl">Servicios</div></div>
+        <div class="emp-stat"><div class="emp-stat-val" style="color:var(--brand)">${cop(es.biz_share||0)}</div><div class="emp-stat-lbl">Al Negocio</div></div>
+      </div>
+      <div class="emp-card-actions">
+        <button class="btn btn-sec btn-sm" style="flex:1" onclick="editEmp('${e.id}')">✏ Editar</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="deactEmp('${e.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function openEmpModal(){G.editEmpId=null;['e-name','e-role','e-phone'].forEach(id=>$(id).value='');$('e-color').value='#f43f5e';openModal('m-emp');}
+function editEmp(id){const e=G.employees.find(x=>x.id===id);if(!e)return;G.editEmpId=id;$('e-name').value=e.name;$('e-role').value=e.role||'';$('e-phone').value=e.phone||'';$('e-color').value=e.color;openModal('m-emp');}
+async function saveEmp(){
+  const data={name:$('e-name').value,role:$('e-role').value,phone:$('e-phone').value,color:$('e-color').value};
+  if(!data.name){toast('Ingresa el nombre','err');return;}
+  try{if(G.editEmpId)await api('PUT',`/employees/${G.editEmpId}`,data);else await api('POST','/employees',data);closeModal('m-emp');toast('Personal guardado');loadEmployees();}catch(e){toast(e.message,'err')}
+}
+async function deactEmp(id){if(!confirm('¿Desactivar empleado?'))return;await api('PUT',`/employees/${id}`,{active:0});toast('Desactivado');loadEmployees();}
+
+/* ══════════ SCHEDULES ══════════ */
+async function loadSchedules(){
+  await loadBase(); const scheds=await api('GET','/schedules'); G.schedules=scheds;
+  const days=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const emps=G.employees.filter(e=>e.active);
+  let html=`<thead><tr><th style="text-align:left;min-width:120px">Empleado</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+  emps.forEach(emp=>{
+    html+=`<tr><td class="sched-emp-cell"><span class="dot" style="background:${emp.color}"></span>${emp.name}</td>`;
+    days.forEach(day=>{
+      const sc=scheds.find(s=>s.employee_id===emp.id&&s.day===day&&s.active);
+      html+=`<td><div class="sched-block ${sc?'on':'off'}" onclick="openSchedModal('${emp.id}','${day}')">
+        ${sc?`<div style="font-size:11px;font-weight:600">${(sc.start_time||'').slice(0,5)}</div><div style="font-size:10px">a ${(sc.end_time||'').slice(0,5)}</div>`:'<div style="font-size:11px">Libre</div>'}
+      </div></td>`;
+    });
+    html+=`</tr>`;
+  });
+  html+=`</tbody>`;$('sched-tbl').innerHTML=html;
+}
+function openSchedModal(eid,day){const emp=G.employees.find(e=>e.id===eid);const sc=G.schedules.find(s=>s.employee_id===eid&&s.day===day&&s.active);$('m-sched-t').textContent=`${emp?.name} — ${day}`;$('sch-eid').value=eid;$('sch-day').value=day;$('sch-start').value=(sc?.start_time||'08:00').slice(0,5);$('sch-end').value=(sc?.end_time||'18:00').slice(0,5);openModal('m-sched');}
+async function saveSched(){await api('POST','/schedules',{employee_id:$('sch-eid').value,day:$('sch-day').value,start_time:$('sch-start').value,end_time:$('sch-end').value});closeModal('m-sched');toast('Horario guardado');loadSchedules();}
+async function delSched(){const sc=G.schedules.find(s=>s.employee_id===$('sch-eid').value&&s.day===$('sch-day').value);if(sc)await api('DELETE',`/schedules/${sc.id}`);closeModal('m-sched');toast('Turno eliminado');loadSchedules();}
+
+/* ══════════ SERVICES ══════════ */
+async function loadServices(){
+  const svcs=await api('GET','/services');G.services=svcs;
+  $('svc-tbody').innerHTML=!svcs.length?`<tr><td colspan="7"><div class="empty-state"><p>Sin servicios</p></div></td></tr>`
+  :svcs.map(s=>{const ea=s.price*s.employee_percent/100,ba=s.price-ea;
+    return `<tr><td class="td-s">${s.name}</td><td><span class="chip">${s.category||'—'}</span></td><td>${s.duration} min</td><td class="td-s">${cop(s.price)}</td>
+    <td><span style="color:var(--green);font-weight:600">${s.employee_percent}%</span><div class="td-m">${cop(ea)}</div></td>
+    <td><span style="color:var(--brand);font-weight:600">${100-s.employee_percent}%</span><div class="td-m">${cop(ba)}</div></td>
+    <td><div class="flex gap-8"><button class="btn btn-sec btn-xs btn-icon" onclick="editSvc('${s.id}')">✏</button><button class="btn btn-danger btn-xs btn-icon" onclick="delSvc('${s.id}')">✕</button></div></td></tr>`;
+  }).join('');
+}
+function openSvcModal(){G.editSvcId=null;['s-name','s-cat','s-dur','s-price'].forEach(id=>$(id).value='');$('s-pct').value=40;updPct();openModal('m-svc');}
+function editSvc(id){const s=G.services.find(x=>x.id===id);if(!s)return;G.editSvcId=id;$('s-name').value=s.name;$('s-cat').value=s.category||'';$('s-dur').value=s.duration;$('s-price').value=s.price;$('s-pct').value=s.employee_percent;updPct();openModal('m-svc');}
+function updPct(){const p=Number($('s-pct').value),price=Number($('s-price').value)||0;$('s-pct-l').textContent=p+'%';$('pct-emp-bar').style.flex=p;$('pct-biz-bar').style.flex=100-p;$('pct-emp-amt').textContent=cop(price*p/100);$('pct-biz-amt').textContent=cop(price*(100-p)/100);}
+async function saveSvc(){const data={name:$('s-name').value,category:$('s-cat').value,duration:Number($('s-dur').value)||60,price:Number($('s-price').value),employee_percent:Number($('s-pct').value)};if(!data.name||!data.price){toast('Completa los campos','err');return;}try{if(G.editSvcId)await api('PUT',`/services/${G.editSvcId}`,data);else await api('POST','/services',data);closeModal('m-svc');toast('Servicio guardado');loadServices();}catch(e){toast(e.message,'err')}}
+async function delSvc(id){if(!confirm('¿Eliminar servicio?'))return;await api('DELETE',`/services/${id}`);toast('Eliminado');loadServices();}
+
+/* ══════════ CASH ══════════ */
+async function loadCash(){
+  const [movs,emps]=await Promise.all([api('GET','/cash'),api('GET','/employees')]);G.employees=emps;
+  const tI=movs.filter(m=>m.type==='income').reduce((s,m)=>s+Number(m.amount),0);
+  const tO=movs.filter(m=>m.type==='expense').reduce((s,m)=>s+Number(m.amount),0);
+  $('cash-in').textContent=cop(tI);$('cash-out').textContent=cop(tO);
+  const bal=$('cash-bal');bal.textContent=cop(tI-tO);bal.style.color=(tI-tO)>=0?'var(--green)':'var(--red)';
+  $('cash-tbody').innerHTML=!movs.length?`<tr><td colspan="6"><div class="empty-state"><p>Sin movimientos</p></div></td></tr>`
+  :movs.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td><span class="badge b-${m.type}">${m.type==='income'?'Ingreso':'Egreso'}</span></td><td><span class="chip">${m.category||'Otro'}</span></td><td>${m.description}</td><td class="td-s" style="color:${m.type==='income'?'var(--green)':'var(--red)'}">${m.type==='income'?'+':'−'}${cop(m.amount)}</td><td><button class="btn btn-danger btn-xs btn-icon" onclick="delCash('${m.id}')">✕</button></td></tr>`).join('');
+  $('c-emp').innerHTML='<option value="">Ninguno</option>'+emps.filter(e=>e.active).map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+}
+
+/* ══════════ INVENTORY (UI) ══════════ */
+async function loadInventory(){
+  try{
+    const items = await api('GET','/inventory');
+    G.inventory = items;
+    $('inv-tbody').innerHTML = !items.length ? `<tr><td colspan="6"><div class="empty-state"><p>Sin productos</p></div></td></tr>` : items.map(it=>`<tr>
+      <td class="td-s">${it.name}</td>
+      <td>${it.category||'—'}</td>
+      <td>${it.sku||'—'}</td>
+      <td>${it.quantity||0}</td>
+      <td class="td-s">${cop(it.price)}</td>
+      <td><div class="flex gap-8"><button class="btn btn-sec btn-xs" onclick="editInv('${it.id}')">✏</button><button class="btn btn-danger btn-xs" onclick="delInv('${it.id}')">✕</button></div></td>
+    </tr>`).join('');
+  }catch(e){toast(e.message,'err')}
+}
+
+function openInvModal(){ INV_EDIT_ID = null; ['inv-name','inv-sku','inv-cat','inv-qty','inv-cost','inv-price'].forEach(id=>$(id).value=''); openModal('m-inv'); }
+function editInv(id){ const it = G.inventory.find(x=>x.id===id); if(!it) return; INV_EDIT_ID = id; $('inv-name').value=it.name||''; $('inv-sku').value=it.sku||''; $('inv-cat').value=it.category||''; $('inv-qty').value=it.quantity||0; $('inv-cost').value=it.unit_cost||0; $('inv-price').value=it.price||0; openModal('m-inv'); }
+async function saveInv(){ const data={ name:$('inv-name').value, sku:$('inv-sku').value||null, category:$('inv-cat').value||null, quantity: Number($('inv-qty').value)||0, unit_cost: Number($('inv-cost').value)||0, price: Number($('inv-price').value)||0 }; if(!data.name){toast('Nombre requerido','err');return;} try{ if(INV_EDIT_ID) await api('PUT',`/inventory/${INV_EDIT_ID}`,data); else await api('POST','/inventory',data); closeModal('m-inv'); toast('Inventario actualizado'); loadInventory(); }catch(e){toast(e.message,'err')} }
+async function delInv(id){ if(!confirm('¿Eliminar item?')) return; await api('DELETE',`/inventory/${id}`); toast('Eliminado'); loadInventory(); }
+
+/* ══════════ REPORTES: Pagos por semana/mes (UI) ══════════ */
+async function loadPayments(){ try{ const period=$('r-period').value||'month'; const date=$('r-date').value||todayStr(); const r = await api('GET',`/reports/payments?period=${period}&date=${date}`); const rows = r.data || []; $('pay-tbody').innerHTML = !rows.length ? `<tr><td colspan="3"><div class="empty-state"><p>Sin datos</p></div></td></tr>` : rows.map(rr=>`<tr><td class="td-s">${rr.name}</td><td>${rr.services_count||0}</td><td class="td-s">${cop(rr.earnings)}</td></tr>`).join(''); }catch(e){toast(e.message,'err')} }
+async function saveCash(){const data={type:$('c-type').value,category:$('c-cat').value,description:$('c-desc').value,amount:Number($('c-amt').value),employee_id:$('c-emp').value||null};if(!data.description||!data.amount){toast('Completa los campos','err');return;}try{await api('POST','/cash',data);closeModal('m-cash');toast('Movimiento registrado');loadCash();}catch(e){toast(e.message,'err')}}
+async function delCash(id){if(!confirm('¿Eliminar?'))return;await api('DELETE',`/cash/${id}`);toast('Eliminado');loadCash();}
+
+/* ══════════ EXPENSES ══════════ */
+async function loadExpenses(){
+  const [exps,emps]=await Promise.all([api('GET','/expenses'),api('GET','/employees')]);G.employees=emps;
+  $('exp-tbody').innerHTML=!exps.length?`<tr><td colspan="6"><div class="empty-state"><p>Sin gastos</p></div></td></tr>`
+  :exps.map(e=>{return `<tr><td>${fmtDT(e.created_at)}</td><td><span class="chip">${e.category}</span></td><td>${e.description}</td><td>${e.employee_name?`<span class="dot" style="background:${G.employees.find(x=>x.id===e.employee_id)?.color||'#ccc'}"></span>${e.employee_name}`:'—'}</td><td class="td-s" style="color:var(--red)">−${cop(e.amount)}</td><td><button class="btn btn-danger btn-xs btn-icon" onclick="delExp('${e.id}')">✕</button></td></tr>`;}).join('');
+  $('x-emp').innerHTML='<option value="">Ninguno/General</option>'+emps.filter(e=>e.active).map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+}
+async function saveExp(){const data={description:$('x-desc').value,category:$('x-cat').value,amount:Number($('x-amt').value),employee_id:$('x-emp').value||null};if(!data.description||!data.amount){toast('Completa los campos','err');return;}try{await api('POST','/expenses',data);closeModal('m-exp');toast('Gasto registrado');loadExpenses();}catch(e){toast(e.message,'err')}}
+async function delExp(id){if(!confirm('¿Eliminar?'))return;await api('DELETE',`/expenses/${id}`);toast('Eliminado');loadExpenses();}
+
+/* ══════════ EARNINGS ══════════ */
+async function loadEarnings(){
+  const [stats,svcs,appts]=await Promise.all([api('GET','/stats'),api('GET','/services'),api('GET','/appointments')]);
+  $('earn-sum').innerHTML=`<div class="sum-metric"><div class="sum-val" style="color:var(--green)">${cop(stats.total_income)}</div><div class="sum-lbl">Total Ingresos</div></div><div class="sum-metric"><div class="sum-val" style="color:var(--red)">${cop(stats.total_expense)}</div><div class="sum-lbl">Total Egresos</div></div><div class="sum-metric"><div class="sum-val" style="color:${stats.total_net>=0?'var(--green)':'var(--red)'}">${cop(stats.total_net)}</div><div class="sum-lbl">Utilidad Neta</div></div>`;
+  $('earn-emp').innerHTML=stats.employee_stats?.length?stats.employee_stats.map(e=>{const tot=(Number(e.earnings)+Number(e.biz_share))||1,pct=Math.round(Number(e.earnings)/tot*100);return `<div class="earn-row"><div class="earn-info"><div class="earn-name"><span class="dot" style="background:${e.color}"></span>${e.name}</div><div class="earn-sub">${e.service_count} servicios</div></div><div class="earn-track"><div class="earn-fill" style="width:${pct}%;background:${e.color}"></div></div><div class="earn-vals"><div class="earn-emp-v">${cop(e.earnings)}</div><div class="earn-biz-v">Neg: ${cop(e.biz_share)}</div></div></div>`;}).join(''):'<div class="empty-state"><p>Sin datos</p></div>';
+  $('earn-svc').innerHTML=`<table><thead><tr><th>Servicio</th><th>%Emp</th><th>Precio</th><th>Empleado</th><th>Negocio</th></tr></thead><tbody>${svcs.map(s=>{const ea=Number(s.price)*s.employee_percent/100,ba=Number(s.price)-ea,cnt=appts.filter(a=>a.service_id===s.id&&a.status==='completed').length;return `<tr><td class="td-s">${s.name}<div class="td-m">${cnt} realizados</div></td><td><span style="color:var(--green);font-weight:600">${s.employee_percent}%</span></td><td>${cop(s.price)}</td><td style="color:var(--green);font-weight:600">${cop(ea)}</td><td style="color:var(--brand);font-weight:600">${cop(ba)}</td></tr>`;}).join('')}</tbody></table>`;
+}
+
+/* ══════════ SETTINGS ══════════ */
+function initSettings(){
+  const url=location.origin+'/reservar';
+  $('booking-url').value=url;
+  $('booking-link-a').href=url;
+}
+function copyBookingUrl(){navigator.clipboard.writeText($('booking-url').value).then(()=>toast('Enlace copiado')).catch(()=>toast('No se pudo copiar','err'));}
+async function changePass(){
+  const cur=$('s-cur').value,nw=$('s-new').value,conf=$('s-conf').value;
+  if(!cur||!nw){toast('Completa los campos','err');return;}
+  if(nw!==conf){toast('Las contraseñas no coinciden','err');return;}
+  try{
+    const r=await fetch('/auth/password',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({currentPassword:cur,newPassword:nw})});
+    const d=await r.json();
+    if(!r.ok){toast(d.error,'err');return;}
+    toast('Contraseña actualizada');['s-cur','s-new','s-conf'].forEach(id=>$(id).value='');
+  }catch(e){toast('Error al cambiar contraseña','err')}
+}
+
+/* ══════════ INIT ══════════ */
+$('topbar-date').textContent=new Date().toLocaleDateString('es-CO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+if($('flt-date')) $('flt-date').value=todayStr();
+loadDash();
+</script>
+</body>
+</html>
